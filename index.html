@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lensmen Studio | Cinematic Photography</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,600;0,6..96,700;1,6..96,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- CSS Variables --- */
+        :root {
+            --primary: #FFB703; 
+            --secondary: #00B4D8; 
+            --bg-dark: #0D0D0D; 
+            --bg-card: #161616;
+            --accent: #FB5607; 
+            --text-main: #F4F4F4;
+            --text-muted: #A3A3A3;
+            --font-heading: 'Bodoni Moda', serif;
+            --font-body: 'Poppins', sans-serif;
+            --transition-smooth: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* --- Reset & Base Styles --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 600; color: #fff; }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+        
+        /* Layout Utilities */
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+        .section-padding { padding: 120px 0; }
+        @media (max-width: 768px) { .section-padding { padding: 80px 0; } }
+
+        /* --- Cinematic Animations --- */
+        .reveal { opacity: 0; transform: translateY(40px); transition: var(--transition-smooth); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .fade-in { opacity: 0; transition: opacity 1s ease; }
+        .fade-in.active { opacity: 1; }
+
+        .text-reveal-container { overflow: hidden; }
+        .text-reveal { transform: translateY(100%); opacity: 0; transition: transform 0.9s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.9s ease; display: inline-block; }
+        .slide.active .text-reveal { transform: translateY(0); opacity: 1; }
+
+        /* --- Navigation --- */
+        header {
+            position: fixed; width: 100%; top: 0; z-index: 1000;
+            background: rgba(13, 13, 13, 0.85); backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.05); transition: var(--transition-smooth);
+        }
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; max-width: 1280px; margin: 0 auto; }
+        .logo { font-family: var(--font-heading); font-size: 1.8rem; font-weight: 700; color: #fff; letter-spacing: 2px; text-transform: uppercase; }
+        .logo span { color: var(--primary); font-style: italic; }
+        
+        .nav-links { display: flex; gap: 40px; }
+        .nav-links a { font-weight: 400; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 1.5px; transition: color 0.3s; color: var(--text-main); }
+        .nav-links a:hover { color: var(--primary); }
+        
+        /* Mobile Menu Optimization */
+        .hamburger { display: none; cursor: pointer; flex-direction: column; gap: 6px; z-index: 1001; }
+        .hamburger span { width: 32px; height: 2px; background-color: #fff; transition: 0.4s; }
+        
+        @media (max-width: 850px) {
+            .nav-links {
+                position: fixed; top: 0; right: -100%; height: 100vh; width: 100%;
+                background-color: var(--bg-dark); flex-direction: column; justify-content: center; align-items: center;
+                transition: right 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); gap: 30px;
+            }
+            .nav-links.active { right: 0; }
+            .nav-links a { font-size: 1.5rem; font-family: var(--font-heading); }
+            .hamburger { display: flex; }
+            .hamburger.toggle .line1 { transform: rotate(-45deg) translate(-5px, 6px); }
+            .hamburger.toggle .line2 { opacity: 0; }
+            .hamburger.toggle .line3 { transform: rotate(45deg) translate(-5px, -6px); }
+        }
+
+        /* --- Buttons --- */
+        .btn {
+            display: inline-block; padding: 16px 40px; font-weight: 500; letter-spacing: 1px;
+            transition: var(--transition-smooth); cursor: pointer; border: none; font-family: var(--font-body); border-radius: 0; text-transform: uppercase; font-size: 0.85rem;
+        }
+        .btn-primary { background-color: var(--primary); color: var(--bg-dark); }
+        .btn-primary:hover { background-color: #e5a400; transform: translateY(-3px); box-shadow: 0 10px 20px rgba(255, 183, 3, 0.2); }
+        .btn-outline { border: 1px solid rgba(255,255,255,0.3); color: #fff; background: transparent; backdrop-filter: blur(5px); }
+        .btn-outline:hover { border-color: #fff; background: #fff; color: var(--bg-dark); transform: translateY(-3px); }
+
+        /* --- Hero Cinematic Slider --- */
+        .hero-slider { position: relative; height: 100vh; width: 100%; overflow: hidden; background: var(--bg-dark); }
+        .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease-in-out; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .slide.active { opacity: 1; z-index: 10; }
+        .slide-bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.1); transition: transform 8s linear; }
+        .slide.active .slide-bg { transform: scale(1); }
+        .slide-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,13,13,0.9) 0%, rgba(13,13,13,0.4) 100%); }
+        
+        .slide-content { position: relative; z-index: 20; padding: 0 24px; max-width: 900px; }
+        .slide-content h1 { font-size: 5rem; line-height: 1.1; margin-bottom: 30px; text-transform: capitalize; }
+        .hero-btns { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 40px; opacity: 0; transform: translateY(20px); transition: all 0.8s ease 0.6s; }
+        .slide.active .hero-btns { opacity: 1; transform: translateY(0); }
+
+        @media (max-width: 768px) {
+            .slide-content h1 { font-size: 2.8rem; }
+            .hero-btns { flex-direction: column; gap: 15px; width: 100%; }
+            .hero-btns .btn { width: 100%; text-align: center; }
+        }
+
+        /* --- Featured Work (Edge-to-Edge) --- */
+        .featured-grid { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+        .featured-item { position: relative; height: 50vh; overflow: hidden; cursor: pointer; }
+        .featured-item img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94); filter: grayscale(30%); }
+        .featured-item:hover img { transform: scale(1.08); filter: grayscale(0%); }
+        .featured-overlay {
+            position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,13,13,0.9), transparent);
+            display: flex; flex-direction: column; justify-content: flex-end; padding: 40px 30px;
+            opacity: 0; transition: opacity 0.4s ease;
+        }
+        .featured-item:hover .featured-overlay { opacity: 1; }
+        .featured-overlay h3 { font-size: 1.8rem; margin-bottom: 5px; color: var(--text-main); }
+        .featured-overlay span { color: var(--primary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 2px; }
+
+        @media (max-width: 1024px) { .featured-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 500px) { .featured-grid { grid-template-columns: 1fr; } .featured-item { height: 40vh; } }
+
+        /* --- Services (Large Image Cards) --- */
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h2 { font-size: 3rem; margin-bottom: 15px; }
+        .section-header p { color: var(--secondary); text-transform: uppercase; letter-spacing: 3px; font-size: 0.85rem; }
+        
+        .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .service-card { position: relative; height: 450px; overflow: hidden; cursor: pointer; }
+        .service-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+        .service-card::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,0.5); transition: background 0.4s; }
+        .service-card:hover::after { background: rgba(0,0,0,0.2); }
+        .service-card:hover img { transform: scale(1.05); }
+        .service-title { position: absolute; bottom: 30px; left: 30px; z-index: 2; }
+        .service-title h3 { font-size: 1.8rem; letter-spacing: 1px; text-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        .service-title span { display: inline-block; margin-top: 10px; color: var(--primary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; transform: translateX(-10px); opacity: 0; transition: var(--transition-smooth); }
+        .service-card:hover .service-title span { transform: translateX(0); opacity: 1; }
+
+        /* --- Portfolio Masonry --- */
+        .masonry-grid { column-count: 3; column-gap: 20px; }
+        .masonry-item { break-inside: avoid; margin-bottom: 20px; position: relative; overflow: hidden; cursor: pointer; }
+        .masonry-item img { width: 100%; display: block; transition: transform 0.6s ease; }
+        .masonry-overlay { position: absolute; inset: 0; background: rgba(13,13,13,0.7); display: flex; align-items: center; justify-content: center; opacity: 0; transition: 0.4s ease; }
+        .masonry-item:hover .masonry-overlay { opacity: 1; }
+        .masonry-item:hover img { transform: scale(1.03); }
+        .masonry-overlay i { font-size: 2rem; color: #fff; }
+
+        @media (max-width: 900px) { .masonry-grid { column-count: 2; } }
+        @media (max-width: 500px) { .masonry-grid { column-count: 1; } }
+
+        /* --- Lightbox --- */
+        #lightbox {
+            position: fixed; inset: 0; background: rgba(0, 0, 0, 0.98);
+            display: none; justify-content: center; align-items: center; z-index: 2000; opacity: 0; transition: opacity 0.4s;
+        }
+        #lightbox.active { display: flex; opacity: 1; }
+        #lightbox img { max-width: 95%; max-height: 90vh; box-shadow: 0 0 50px rgba(0,0,0,1); }
+        #lightbox-close { position: absolute; top: 20px; right: 30px; color: var(--text-muted); font-size: 3rem; cursor: pointer; font-weight: 300; transition: 0.3s; }
+        #lightbox-close:hover { color: var(--accent); }
+
+        /* --- Behind The Camera --- */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .about-img { position: relative; }
+        .about-img img { width: 100%; object-fit: cover; }
+        .about-img::before { content: ''; position: absolute; top: -20px; left: -20px; width: 100%; height: 100%; border: 1px solid rgba(255, 183, 3, 0.3); z-index: -1; }
+        .about-text h2 { font-size: 2.8rem; margin-bottom: 25px; line-height: 1.2; }
+        .about-text p { color: var(--text-muted); margin-bottom: 20px; font-size: 1.05rem; }
+        @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } .about-img::before { display: none; } }
+
+        /* --- Testimonials --- */
+        .testimonials { background: var(--bg-card); }
+        .test-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; }
+        .test-card { padding: 40px; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); }
+        .test-card i { color: var(--accent); font-size: 1.5rem; margin-bottom: 20px; }
+        .test-card p { font-size: 1rem; color: var(--text-muted); font-style: italic; margin-bottom: 25px; }
+        .test-author { display: flex; align-items: center; gap: 15px; }
+        .test-author h4 { font-family: var(--font-body); font-weight: 500; font-size: 1rem; }
+        .test-author span { color: var(--secondary); font-size: 0.85rem; }
+
+        /* --- Contact Section & Form --- */
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 60px; }
+        .contact-info { display: flex; flex-direction: column; gap: 40px; }
+        .info-block { display: flex; align-items: flex-start; gap: 20px; }
+        .info-block i { font-size: 1.5rem; color: var(--primary); margin-top: 5px; }
+        .info-block h4 { font-family: var(--font-body); font-size: 1.1rem; margin-bottom: 5px; }
+        .info-block p, .info-block a { color: var(--text-muted); font-size: 1rem; transition: color 0.3s; }
+        .info-block a:hover { color: var(--primary); }
+        .map-container iframe { width: 100%; height: 280px; border: none; filter: invert(100%) hue-rotate(180deg) grayscale(80%); opacity: 0.8; }
+        
+        .contact-form { background: var(--bg-card); padding: 50px; border: 1px solid rgba(255,255,255,0.05); }
+        .form-group { margin-bottom: 25px; }
+        .form-control { width: 100%; padding: 16px 20px; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: var(--font-body); font-size: 1rem; transition: var(--transition-smooth); }
+        .form-control:focus { outline: none; border-color: var(--secondary); background: rgba(0,0,0,0.6); }
+        .form-control::placeholder { color: rgba(255,255,255,0.3); }
+        select.form-control option { background: var(--bg-card); color: #fff; }
+        textarea.form-control { height: 140px; resize: vertical; }
+
+        @media (max-width: 768px) { .contact-grid { grid-template-columns: 1fr; } .contact-form { padding: 30px 20px; } }
+
+        /* --- Footer & Floating WA --- */
+        footer { background: #080808; color: var(--text-muted); text-align: center; padding: 40px 20px; font-size: 0.9rem; border-top: 1px solid rgba(255,255,255,0.05); }
+        footer .designer { color: rgba(255,255,255,0.3); font-size: 0.8rem; margin-top: 10px; display: block; }
+        
+        .floating-wa { position: fixed; bottom: 30px; right: 30px; background-color: #25D366; color: #fff; width: 65px; height: 65px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; box-shadow: 0 10px 20px rgba(0,0,0,0.5); z-index: 999; transition: transform 0.3s; }
+        .floating-wa:hover { transform: scale(1.15); color: #fff; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="#" class="logo">Lensmen <span>Studio</span></a>
+            <ul class="nav-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#portfolio">Portfolio</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="hamburger">
+                <span class="line1"></span>
+                <span class="line2"></span>
+                <span class="line3"></span>
+            </div>
+        </nav>
+    </header>
+
+    <section id="home" class="hero-slider">
+        <div class="slide active">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=2000&auto=format&fit=crop');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="text-reveal-container">
+                    <h1 class="text-reveal">Capturing Stories Through the Lens</h1>
+                </div>
+                <div class="hero-btns">
+                    <a href="#portfolio" class="btn btn-primary">View Portfolio</a>
+                    <a href="#contact" class="btn btn-outline">Book a Shoot</a>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=2000&auto=format&fit=crop');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="text-reveal-container">
+                    <h1 class="text-reveal">Timeless Moments Beautifully Captured</h1>
+                </div>
+                <div class="hero-btns">
+                    <a href="#portfolio" class="btn btn-primary">View Portfolio</a>
+                    <a href="#contact" class="btn btn-outline">Book a Shoot</a>
+                </div>
+            </div>
+        </div>
+        <div class="slide">
+            <div class="slide-bg" style="background-image: url('https://images.unsplash.com/photo-1600096194534-95cf5ece04cf?q=80&w=2000&auto=format&fit=crop');"></div>
+            <div class="slide-overlay"></div>
+            <div class="slide-content">
+                <div class="text-reveal-container">
+                    <h1 class="text-reveal">Professional Photography for Every Occasion</h1>
+                </div>
+                <div class="hero-btns">
+                    <a href="#portfolio" class="btn btn-primary">View Portfolio</a>
+                    <a href="#contact" class="btn btn-outline">Book a Shoot</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="featured-grid">
+        <div class="featured-item fade-in" onclick="openLightbox('https://images.unsplash.com/photo-1511556532299-8f662fc26c06?q=80&w=1500&auto=format&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1511556532299-8f662fc26c06?q=80&w=800&auto=format&fit=crop" alt="Featured 1">
+            <div class="featured-overlay">
+                <span>Vibrant</span>
+                <h3>Event Coverage</h3>
+            </div>
+        </div>
+        <div class="featured-item fade-in" onclick="openLightbox('https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=1500&auto=format&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop" alt="Featured 2">
+            <div class="featured-overlay">
+                <span>Intimate</span>
+                <h3>Fine Art Portraits</h3>
+            </div>
+        </div>
+        <div class="featured-item fade-in" onclick="openLightbox('https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=1500&auto=format&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop" alt="Featured 3">
+            <div class="featured-overlay">
+                <span>Romantic</span>
+                <h3>Pre-Wedding</h3>
+            </div>
+        </div>
+        <div class="featured-item fade-in" onclick="openLightbox('https://images.unsplash.com/photo-1554048665-86622798e2db?q=80&w=1500&auto=format&fit=crop')">
+            <img src="https://images.unsplash.com/photo-1554048665-86622798e2db?q=80&w=800&auto=format&fit=crop" alt="Featured 4">
+            <div class="featured-overlay">
+                <span>Creative</span>
+                <h3>Studio Editorials</h3>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="section-padding container">
+        <div class="section-header reveal">
+            <p>Our Expertise</p>
+            <h2>Photography Services</h2>
+        </div>
+        <div class="services-grid">
+            <div class="service-card reveal">
+                <img src="https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800&auto=format&fit=crop" alt="Wedding">
+                <div class="service-title">
+                    <h3>Wedding</h3>
+                    <span>View Details <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+            <div class="service-card reveal">
+                <img src="https://images.unsplash.com/photo-1606800052052-a08af7148866?q=80&w=800&auto=format&fit=crop" alt="Pre-Wedding">
+                <div class="service-title">
+                    <h3>Pre-Wedding</h3>
+                    <span>View Details <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+            <div class="service-card reveal">
+                <img src="https://images.unsplash.com/photo-1511556532299-8f662fc26c06?q=80&w=800&auto=format&fit=crop" alt="Events">
+                <div class="service-title">
+                    <h3>Events</h3>
+                    <span>View Details <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+            <div class="service-card reveal">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop" alt="Portraits">
+                <div class="service-title">
+                    <h3>Portraits</h3>
+                    <span>View Details <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+            <div class="service-card reveal">
+                <img src="https://images.unsplash.com/photo-1554048665-86622798e2db?q=80&w=800&auto=format&fit=crop" alt="Studio">
+                <div class="service-title">
+                    <h3>Studio Shoots</h3>
+                    <span>View Details <i class="fa-solid fa-arrow-right"></i></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="section-padding container" style="border-top: 1px solid rgba(255,255,255,0.05);">
+        <div class="section-header reveal">
+            <p>Selected Masterpieces</p>
+            <h2>Portfolio Gallery</h2>
+        </div>
+        <div class="masonry-grid fade-in">
+            <div class="masonry-item" onclick="openLightbox('https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=1500&auto=format&fit=crop')">
+                <img src="https://images.unsplash.com/photo-1520854221256-17451cc331bf?q=80&w=600&auto=format&fit=crop" alt="Gallery">
+                <div class="masonry-overlay"><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="masonry-item" onclick="openLightbox('https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=1500&auto=format&fit=crop')">
+                <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?q=80&w=600&auto=format&fit=crop" alt="Gallery">
+                <div class="masonry-overlay"><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="masonry-item" onclick="openLightbox('https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=1500&auto=format&fit=crop')">
+                <img src="https://images.unsplash.com/photo-1519225421980-715cb0215aed?q=80&w=600&auto=format&fit=crop" alt="Gallery">
+                <div class="masonry-overlay"><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="masonry-item" onclick="openLightbox('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=1500&auto=format&fit=crop')">
+                <img src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600&auto=format&fit=crop" alt="Gallery">
+                <div class="masonry-overlay"><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="masonry-item" onclick="openLightbox('https://images.unsplash.com/photo-1510076857177-7470076d4098?q=80&w=1500&auto=format&fit=crop')">
+                <img src="https://images.unsplash.com/photo-1510076857177-7470076d4098?q=80&w=600&auto=format&fit=crop" alt="Gallery">
+                <div class="masonry-overlay"><i class="fa-solid fa-expand"></i></div>
+            </div>
+            <div class="masonry-item" onclick="openLightbox('https://images.unsplash.com/photo-1532712938730-4e36c568ed63?q=80&w=1500&auto=format&fit=crop')">
+                <img src="https://images.unsplash.com/photo-1532712938730-4e36c568ed63?q=80&w=600&auto=format&fit=crop" alt="Gallery">
+                <div class="masonry-overlay"><i class="fa-solid fa-expand"></i></div>
+            </div>
+        </div>
+    </section>
+
+    <div id="lightbox">
+        <span id="lightbox-close" onclick="closeLightbox()">×</span>
+        <img id="lightbox-img" src="" alt="Fullscreen Image">
+    </div>
+
+    <section id="about" class="section-padding container">
+        <div class="about-grid">
+            <div class="about-img reveal">
+                <img src="https://images.unsplash.com/photo-1551316679-9c6ae9dec224?q=80&w=1000&auto=format&fit=crop" alt="Photographer in Studio">
+            </div>
+            <div class="about-text reveal">
+                <p style="color: var(--secondary); text-transform: uppercase; letter-spacing: 2px; font-size: 0.85rem; margin-bottom: 10px;">Behind The Camera</p>
+                <h2>A Passion for Capturing Raw Emotion</h2>
+                <p>At Lensmen Studio, we believe that the best photographs are felt, not just seen. Our approach to photography goes beyond merely pointing a camera; it is about establishing a connection and crafting a cinematic narrative out of real-life moments.</p>
+                <p>From the subtle tears of joy at a wedding to the quiet confidence in a studio portrait, our dedicated team merges high-end professional equipment with an artistic eye to produce imagery that is both elegant and timeless.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-padding testimonials">
+        <div class="container">
+            <div class="section-header reveal">
+                <p>Client Love</p>
+                <h2>Testimonials</h2>
+            </div>
+            <div class="test-grid">
+                <div class="test-card reveal">
+                    <i class="fa-solid fa-quote-right"></i>
+                    <p>"Lensmen Studio turned our wedding into a literal movie. The composition, the dramatic lighting, and the emotion they captured left us completely speechless. Highly recommended!"</p>
+                    <div class="test-author">
+                        <div>
+                            <h4>Priya & Arjun</h4>
+                            <span>Wedding Clients</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="test-card reveal">
+                    <i class="fa-solid fa-quote-right"></i>
+                    <p>"I booked them for a professional studio portrait session. They made me feel incredibly comfortable, and the final edits were polished, premium, and exactly what I envisioned."</p>
+                    <div class="test-author">
+                        <div>
+                            <h4>Rohan M.</h4>
+                            <span>Portrait Session</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="test-card reveal">
+                    <i class="fa-solid fa-quote-right"></i>
+                    <p>"Flawless coverage of our corporate event. They managed to capture the energy of the crowd beautifully without being intrusive. The photos were delivered super fast."</p>
+                    <div class="test-author">
+                        <div>
+                            <h4>Ananya S.</h4>
+                            <span>Event Organizer</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section-padding container">
+        <div class="section-header reveal">
+            <p>Let's Create Together</p>
+            <h2>Book Your Shoot</h2>
+        </div>
+        
+        <div class="contact-grid">
+            <div class="contact-info reveal">
+                <div class="info-block">
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <div>
+                        <h4>Phone / WhatsApp</h4>
+                        <p>+91 98873 34488</p>
+                    </div>
+                </div>
+                <div class="info-block">
+                    <i class="fa-brands fa-google"></i>
+                    <div>
+                        <h4>Google Profile</h4>
+                        <a href="https://share.google/LLm0sRlMv0DMm9aKX" target="_blank">View Lensmen Studio on Google</a>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <iframe src="https://maps.google.com/maps?q=photography%20studio&t=&z=13&ie=UTF8&iwloc=&output=embed" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <div class="contact-form reveal">
+                <form id="bookingForm">
+                    <div class="form-group">
+                        <input type="text" id="waName" class="form-control" placeholder="Full Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="tel" id="waPhone" class="form-control" placeholder="Phone Number" required>
+                    </div>
+                    <div class="form-group">
+                        <select id="waType" class="form-control" required style="appearance: none;">
+                            <option value="" disabled selected>Select Type of Shoot</option>
+                            <option value="Wedding">Wedding Photography</option>
+                            <option value="Pre-Wedding">Pre-Wedding Shoots</option>
+                            <option value="Event">Event Photography</option>
+                            <option value="Portrait">Portrait Photography</option>
+                            <option value="Studio">Studio Shoots</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <input type="date" id="waDate" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="waMessage" class="form-control" placeholder="Share some details about your vision..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        <i class="fa-brands fa-whatsapp" style="margin-right: 8px;"></i> Send Inquiry via WhatsApp
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>© 2026 Lensmen Studio. Cinematic Photography. All Rights Reserved.</p>
+        <span class="designer">Developed by Team Orvex</span>
+    </footer>
+
+    <a href="https://wa.me/919887334488" target="_blank" class="floating-wa">
+        <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <script>
+        // 1. Smooth Mobile Navigation Toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('toggle');
+        });
+
+        document.querySelectorAll('.nav-links a').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                hamburger.classList.remove('toggle');
+            });
+        });
+
+        // 2. Cinematic Hero Slider Logic
+        const slides = document.querySelectorAll('.slide');
+        let currentSlide = 0;
+        
+        function nextSlide() {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }
+        setInterval(nextSlide, 6000); // Change slide every 6 seconds
+
+        // 3. High-Performance Scroll Animations (Intersection Observer)
+        const observerOptions = { threshold: 0.15, rootMargin: "0px 0px -50px 0px" };
+        const observer = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting){
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal, .fade-in').forEach(el => observer.observe(el));
+
+        // 4. Lightbox Gallery Logic
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+
+        function openLightbox(src) {
+            lightbox.classList.add('active');
+            lightboxImg.src = src;
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            setTimeout(() => { lightboxImg.src = ''; }, 400); // Clear image after fade out
+        }
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target !== lightboxImg) closeLightbox();
+        });
+
+        // 5. Flawless Direct WhatsApp Routing
+        document.getElementById('bookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = encodeURIComponent(document.getElementById('waName').value);
+            const phone = encodeURIComponent(document.getElementById('waPhone').value);
+            const type = encodeURIComponent(document.getElementById('waType').value);
+            const date = encodeURIComponent(document.getElementById('waDate').value);
+            const message = encodeURIComponent(document.getElementById('waMessage').value);
+
+            // Exact formatting requested
+            const waText = `*New Inquiry from Lensmen Studio Website*%0A%0A*Name:* ${name}%0A*Phone:* ${phone}%0A*Shoot Type:* ${type}%0A*Event Date:* ${date}%0A*Message:* ${message}`;
+            
+            // Open WhatsApp beautifully
+            window.open(`https://wa.me/919887334488?text=${waText}`, '_blank');
+        });
+    </script>
+</body>
+</html>
